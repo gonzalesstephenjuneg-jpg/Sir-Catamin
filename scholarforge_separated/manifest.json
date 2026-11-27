@@ -1,0 +1,24 @@
+{
+  "name": "StudEasy — WVSU Offline Reviewer Generator",
+  "short_name": "StudEasy",
+  "description": "100% Client-Side Study Reviewer, Flashcard & Quiz Generator",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#120e0a",
+  "theme_color": "#19140E",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "2_2.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "2_2.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

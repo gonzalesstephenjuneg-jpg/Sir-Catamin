@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudEasy | West Visayas State University</title>
+  <title>StudEasy | West Visayas State University</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#19140E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="2_2.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-espresso-950">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <header class="w-full max-w-[1340px] mx-auto px-4 sm:px-8 pt-6 pb-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div
+            class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full wvsu-seal-ring overflow-hidden shrink-0 flex items-center justify-center">
+            <img id="header-seal-img" src="2_2.jpg" alt="West Visayas State University Seal"
+              class="w-full h-full object-cover object-[64%_26%] scale-[1.85]"
+              onerror="this.style.display='none'; document.getElementById('header-seal-fallback').classList.remove('hidden');" />
+            <svg id="header-seal-fallback" class="hidden w-12 h-12 text-[#E8C97A]" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="3" stroke-dasharray="3 2" />
+              <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="1.5" />
+              <path d="M50 22L54 32H46L50 22Z" fill="currentColor" />
+              <rect x="47" y="32" width="6" height="14" rx="1" fill="currentColor" />
+              <path d="M30 48C38 45 46 47 50 51C54 47 62 45 70 48V66C62 63 54 65 50 69C46 65 38 63 30 66V48Z"
+                stroke="currentColor" stroke-width="2.5" fill="rgba(232,201,122,0.18)" />
+              <path d="M50 51V69" stroke="currentColor" stroke-width="2" />
+              <text x="50" y="83" text-anchor="middle" fill="currentColor" font-size="8.5" font-weight="bold"
+                letter-spacing="1.2">WVSU</text>
+            </svg>
+          </div>
+
+          <h1
+            class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-wide text-[#E8C97A] drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] leading-none">
+            StudEasy
+          </h1>
+        </div>
+        <p class="underline decoration-[white] decoration-2 underline-offset-4">
+          Offline Reviewer Generator
+        </p>
+      </div>
+      <button id="btn-install-pwa" type="button"
+        class="hidden items-center gap-2 px-4 py-2.5 rounded-xl gold-glow-btn text-xs sm:text-sm font-bold text-[#FFF8E7] tracking-wide cursor-pointer self-start md:self-auto">
+        <svg class="w-4 h-4 text-[#E8C97A]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Install StudEasy App</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[1340px] mx-auto px-4 sm:px-8 py-3 pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <section class="lg:col-span-5 wvsu-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-[#E8C97A] tracking-tight">
+              1. Upload Your Study Material
+            </h2>
+            <button type="button" onclick="togglePasteDrawer()" id="btn-toggle-paste"
+              class="text-xs font-medium px-2.5 py-1 rounded-lg border border-gold-500/40 text-gold-200 hover:bg-gold-500/15 transition"
+              title="Paste or edit raw study notes directly">
+              Paste / Edit Text
+            </button>
+          </div>
+
+          <div id="drop-zone"
+            class="relative rounded-xl border-[1.5px] border-dashed border-[#D4AF5F]/50 hover:border-[#E8C97A] bg-espresso-950/45 hover:bg-espresso-950/65 p-6 text-center transition cursor-pointer group">
+            <input type="file" id="file-input" accept=".txt,.md,.markdown,.json,.csv,.pdf"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+            <div class="flex flex-col items-center justify-center space-y-2.5 pointer-events-none">
+              <div
+                class="w-10 h-10 rounded-xl border border-gold-500/35 bg-gold-500/10 text-[#DFBE6B] flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              </div>
+              <p class="text-sm sm:text-base font-medium text-[#EFE6D2]">
+                Drag and drop zone
+              </p>
+              <p class="text-xs text-[#B8AA8E]">
+                Drop PDF, TXT, MD, CSV, or JSON &bull; <span class="underline text-[#E8C97A]">Browse files</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-fmt="pdf" onclick="triggerFormatUpload('pdf')"
+              class="fmt-pill px-3 py-1 rounded-md text-xs font-semibold tracking-wider border border-[#E8C97A] bg-gold-500/20 text-[#F5E6BE] transition">
+              PDF
+            </button>
+            <button type="button" data-fmt="txt" onclick="triggerFormatUpload('txt')"
+              class="fmt-pill px-3 py-1 rounded-md text-xs font-semibold tracking-wider border border-gold-500/30 bg-espresso-950/60 text-[#D4C7AD] hover:border-gold-400 transition">
+              TXT
+            </button>
+            <button type="button" data-fmt="md" onclick="triggerFormatUpload('md')"
+              class="fmt-pill px-3 py-1 rounded-md text-xs font-semibold tracking-wider border border-gold-500/30 bg-espresso-950/60 text-[#D4C7AD] hover:border-gold-400 transition">
+              MD
+            </button>
+            <button type="button" data-fmt="csv" onclick="triggerFormatUpload('csv')"
+              class="fmt-pill px-3 py-1 rounded-md text-xs font-semibold tracking-wider border border-gold-500/30 bg-espresso-950/60 text-[#D4C7AD] hover:border-gold-400 transition">
+              CSV
+            </button>
+            <button type="button" data-fmt="json" onclick="triggerFormatUpload('json')"
+              class="fmt-pill px-3 py-1 rounded-md text-xs font-semibold tracking-wider border border-gold-500/30 bg-espresso-950/60 text-[#D4C7AD] hover:border-gold-400 transition">
+              JSON
+            </button>
+          </div>
+
+          <div id="uploaded-files-list" class="space-y-2">
+            <div
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-espresso-950/65 border border-gold-500/25 text-xs sm:text-sm">
+              <span id="file-row-1-name" class="text-[#E6DEC8] truncate pr-2">Ready for file upload or sample
+                deck</span>
+              <span id="file-row-1-status"
+                class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 shrink-0">
+                <span>100%</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+            <div id="file-row-2"
+              class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-espresso-950/65 border border-gold-500/25 text-xs sm:text-sm">
+              <span id="file-row-2-name" class="text-[#E6DEC8] truncate pr-2">Client-side parser &amp; offline bundler
+                active</span>
+              <span id="file-row-2-status"
+                class="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400 shrink-0">
+                <span>100%</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <div class="text-[11px] uppercase tracking-wider text-[#B8AA8E] font-semibold mb-1.5">
+              Quick Sample Decks:
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="loadSampleMaterial('biology')"
+                class="text-xs px-2.5 py-1 rounded-md bg-espresso-950/70 hover:bg-gold-500/20 text-gold-200 border border-gold-500/30 transition">
+                Cell Biology
+              </button>
+              <button type="button" onclick="loadSampleMaterial('history')"
+                class="text-xs px-2.5 py-1 rounded-md bg-espresso-950/70 hover:bg-gold-500/20 text-gold-200 border border-gold-500/30 transition">
+                Philippine &amp; World History
+              </button>
+              <button type="button" onclick="loadSampleMaterial('cs')"
+                class="text-xs px-2.5 py-1 rounded-md bg-espresso-950/70 hover:bg-gold-500/20 text-gold-200 border border-gold-500/30 transition">
+                Algorithms &amp; CS
+              </button>
+            </div>
+          </div>
+
+          <div id="paste-editor-box" class="hidden space-y-3 pt-2 border-t border-gold-500/20">
+            <div>
+              <label for="reviewer-title"
+                class="block text-[11px] font-semibold uppercase tracking-wider text-[#B8AA8E] mb-1">
+                Reviewer Title
+              </label>
+              <input type="text" id="reviewer-title" placeholder="e.g., EDUC 101 — Foundations of Education"
+                class="w-full px-3 py-2 rounded-lg bg-espresso-950/85 border border-gold-500/35 text-sm text-[#F5EFE2] placeholder-[#7D7059] focus:outline-none focus:border-[#E8C97A]" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="source-text" class="text-[11px] font-semibold uppercase tracking-wider text-[#B8AA8E]">
+                  Study Notes / Extracted Text
+                </label>
+                <span id="word-count-badge" class="text-[11px] font-mono text-[#B8AA8E]">0 words</span>
+              </div>
+              <textarea id="source-text" rows="5"
+                placeholder="Paste lecture notes, definitions (Term: Definition), or bullet points here..."
+                class="w-full p-3 rounded-lg bg-espresso-950/85 border border-gold-500/35 text-xs sm:text-sm text-[#F5EFE2] placeholder-[#7D7059] focus:outline-none focus:border-[#E8C97A] leading-relaxed"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C7B99E]">
+              <label class="inline-flex items-center gap-1.5">
+                <span>Cards:</span>
+                <select id="opt-max-cards"
+                  class="rounded bg-espresso-950 border border-gold-500/35 px-2 py-1 text-gold-200">
+                  <option value="10">10</option>
+                  <option value="15" selected>15</option>
+                  <option value="25">25</option>
+                  <option value="40">40</option>
+                </select>
+              </label>
+              <label class="inline-flex items-center gap-1.5">
+                <span>Quiz Items:</span>
+                <select id="opt-max-quiz"
+                  class="rounded bg-espresso-950 border border-gold-500/35 px-2 py-1 text-gold-200">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-gold-500/20">
+          <button id="btn-generate" onclick="handleGenerateReviewer()"
+            class="w-full py-3 px-5 rounded-xl bronze-cta-btn text-sm sm:text-base font-semibold text-[#F5E6BE] tracking-wide cursor-pointer flex items-center justify-center gap-2">
+            <span>Generate Reviewer</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="lg:col-span-7 wvsu-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-bold text-[#E8C97A] tracking-tight">
+            2. Your Interactive Study Reviewer
+          </h2>
+          <div id="active-reviewer-meta" class="hidden items-center gap-2 text-xs font-mono text-[#D4C7AD]">
+            <span id="stat-mastered-pill"
+              class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-200">0/0
+              Mastered</span>
+            <span id="stat-quiz-pill"
+              class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-200">Best: —</span>
+          </div>
+        </div>
+
+        <div class="wvsu-window rounded-xl overflow-hidden flex-1 flex flex-col">
+          <!-- Window Top Bar -->
+          <div
+            class="px-4 py-2.5 bg-espresso-950/80 border-b border-gold-500/20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-[#ef4444]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#f59e0b]"></span>
+              <span class="w-3 h-3 rounded-full bg-[#10b981]"></span>
+            </div>
+            <span id="window-doc-title" class="text-xs font-medium text-[#C7B99E] truncate max-w-[260px] sm:max-w-md">
+              Ready to Forge Study Guide
+            </span>
+            <button id="btn-mini-export" onclick="downloadOfflineReviewer()" disabled
+              class="text-[11px] font-semibold px-2.5 py-1 rounded-md border border-gold-400/50 text-[#E8C97A] hover:bg-gold-500/20 disabled:opacity-40 transition cursor-pointer">
+              Export .HTML
+            </button>
+          </div>
+
+          <div class="px-4 pt-3 pb-2 border-b border-gold-500/20 flex flex-wrap items-center gap-2 bg-espresso-900/50">
+            <button id="tab-notes" onclick="switchTab('notes')"
+              class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-gold-600/35 text-[#F5E6BE] border border-gold-400/50">
+              Key Concepts
+            </button>
+            <button id="tab-flashcards" onclick="switchTab('flashcards')"
+              class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-[#C7B99E] hover:text-[#F5E6BE] hover:bg-gold-500/10 border border-transparent">
+              Interactive Flashcards <span id="badge-card-count" class="ml-1 text-xs opacity-80">(0)</span>
+            </button>
+            <button id="tab-quiz" onclick="switchTab('quiz')"
+              class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-[#C7B99E] hover:text-[#F5E6BE] hover:bg-gold-500/10 border border-transparent">
+              Practice Quiz <span id="badge-quiz-count" class="ml-1 text-xs opacity-80">(0)</span>
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 overflow-y-auto max-h-[540px]">
+
+            <div id="offline-hero-banner"
+              class="wvsu-banner-stage rounded-xl p-6 sm:p-8 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[210px]">
+              <p class="text-sm sm:text-base font-medium text-[#F5EFE2] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] mb-3">
+                Portable Offline Study Package
+              </p>
+              <button id="btn-download-offline" onclick="downloadOfflineReviewer()" disabled
+                class="gold-glow-btn px-6 sm:px-8 py-3.5 rounded-xl text-center cursor-pointer">
+                <div class="text-sm sm:text-base font-bold text-[#FFF8E7] tracking-wide">
+                  Download Offline Reviewer (.html)
+                </div>
+                <div class="text-[11px] font-mono text-[#E8C97A]/90 mt-0.5">
+                  (standalone portable file)
+                </div>
+              </button>
+              <p id="banner-helper-caption"
+                class="text-xs text-[#DFD3BC] mt-3 max-w-md drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                Upload a study file or select a sample deck on the left to unlock your self-contained offline reviewer.
+              </p>
+            </div>
+
+            <div id="reviewer-content-wrapper" class="hidden space-y-4">
+
+              <!-- PANEL 1: KEY CONCEPTS & SUMMARY -->
+              <div id="panel-notes" class="space-y-4">
+                <div class="rounded-xl bg-espresso-950/75 border border-gold-500/25 p-4 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-[#E8C97A] uppercase tracking-wider">
+                      Executive Study Summary
+                    </h3>
+                    <input type="text" id="notes-search" oninput="filterConcepts()" placeholder="Filter concepts..."
+                      class="px-3 py-1 rounded-lg text-xs bg-espresso-900 border border-gold-500/35 text-[#F5EFE2] placeholder-[#8A7D65] focus:outline-none focus:border-[#E8C97A]" />
+                  </div>
+                  <div id="summary-container" class="space-y-1.5 text-xs sm:text-sm text-[#E6DEC8] leading-relaxed">
+                  </div>
+                </div>
+
+                <div id="concepts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+              </div>
+
+              <div id="panel-flashcards" class="hidden space-y-4">
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 bg-espresso-950/70 px-3.5 py-2.5 rounded-xl border border-gold-500/25">
+                  <div class="flex items-center gap-2">
+                    <span id="card-progress-text" class="text-xs sm:text-sm font-bold text-[#E8C97A]">Card 1 of
+                      10</span>
+                    <span id="card-mastered-pill"
+                      class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-500/40">
+                      Mastered
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="filterUnmasteredCards()" id="btn-filter-unmastered"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-espresso-900 text-[#E6DEC8] border border-gold-500/30 hover:border-gold-400 transition">
+                      Unmastered Only
+                    </button>
+                    <button onclick="shuffleFlashcards()"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium bg-espresso-900 text-[#E6DEC8] border border-gold-500/30 hover:border-gold-400 transition">
+                      Shuffle
+                    </button>
+                  </div>
+                </div>
+
+                <div class="perspective-1000 w-full h-64 sm:h-72 cursor-pointer select-none"
+                  onclick="flipCurrentCard()">
+                  <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                    <!-- Front -->
+                    <div
+                      class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-[#261E14] to-[#17120C] border-2 border-gold-500/45 p-6 flex flex-col justify-between shadow-xl">
+                      <div
+                        class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#E8C97A]">
+                        <span>Term / Prompt</span>
+                        <span class="text-[#9E9076] normal-case font-normal">Click or Space to flip</span>
+                      </div>
+                      <div class="my-auto text-center overflow-y-auto max-h-40 px-2">
+                        <p id="card-front-text" class="text-lg sm:text-xl font-bold text-[#FFF8E7] leading-snug"></p>
+                      </div>
+                      <div class="text-center text-[11px] text-[#9E9076]">Front Side</div>
+                    </div>
+
+                    <div
+                      class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-[#332717] to-[#1D160E] border-2 border-[#E8C97A] p-6 flex flex-col justify-between shadow-xl">
+                      <div
+                        class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                        <span>Definition / Explanation</span>
+                        <span class="text-[#9E9076] normal-case font-normal">Click to flip back</span>
+                      </div>
+                      <div class="my-auto text-center overflow-y-auto max-h-40 px-2">
+                        <p id="card-back-text" class="text-sm sm:text-base font-medium text-[#F5EFE2] leading-relaxed">
+                        </p>
+                      </div>
+                      <div class="text-center text-[11px] text-[#9E9076]">Back Side</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button onclick="prevCard()"
+                    class="px-4 py-2 rounded-xl bg-espresso-950 border border-gold-500/35 text-xs sm:text-sm font-semibold text-[#E6DEC8] hover:border-[#E8C97A] transition">
+                    &larr; Previous
+                  </button>
+                  <button id="btn-toggle-mastery" onclick="toggleCardMastery()"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-400/40 transition">
+                    <span id="btn-mastery-label">Mark as Mastered</span>
+                  </button>
+                  <button onclick="nextCard()"
+                    class="px-4 py-2 rounded-xl bg-espresso-950 border border-gold-500/35 text-xs sm:text-sm font-semibold text-[#E6DEC8] hover:border-[#E8C97A] transition">
+                    Next &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <div id="panel-quiz" class="hidden space-y-4">
+                <div id="quiz-result-banner"
+                  class="hidden rounded-xl bg-gradient-to-r from-[#5c4928] to-[#3b2d16] border border-[#E8C97A] p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider font-semibold text-[#E8C97A]">Assessment Complete
+                    </div>
+                    <h3 id="quiz-score-headline" class="text-lg sm:text-xl font-extrabold text-white">You scored 0 / 0
+                    </h3>
+                  </div>
+                  <button onclick="resetQuiz()"
+                    class="px-4 py-2 rounded-lg bg-[#E8C97A] text-espresso-950 font-bold text-xs hover:bg-gold-200 transition">
+                    Retake Quiz
+                  </button>
+                </div>
+
+                <div id="quiz-questions-container" class="space-y-3.5"></div>
+
+                <div id="quiz-submit-bar"
+                  class="rounded-xl bg-espresso-950/80 border border-gold-500/30 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <span class="text-xs text-[#C7B99E]">Complete all items to calculate your score.</span>
+                  <button onclick="gradeQuiz()"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bronze-cta-btn text-xs sm:text-sm font-bold text-[#FFF8E7] cursor-pointer">
+                    Submit &amp; Grade Quiz
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="w-full max-w-[1340px] mx-auto px-4 sm:px-8 py-4 text-center text-xs text-[#B8AA8E]/80">
+    StudEasy &bull; West Visayas State University Heritage Edition &bull; 100% Client-Side Parsing &amp; Offline HTML
+    Bundler
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('StudEasy offline service worker registered.'))
+          .catch((err) => console.error('Service worker error:', err));
+      });
+    }
+  </script>
+</body>
+
+</html>
